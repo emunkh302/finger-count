@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finger Count</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>Finger Count</h1>
+        <p class="sub">Press fingers down to make the number. Then press Submit.</p>
+      </div>
+      <div class="score" id="score">Correct 0 of 0</div>
+    </header>
+
+    <section class="target-card">
+      <p class="target-label">Make this number</p>
+      <div class="target" id="targetNum" aria-live="polite">--</div>
+      <div class="picker">
+        <span class="picker-label">Digits to use</span>
+        <div class="digits" id="digitButtons" role="group" aria-label="Digits to use"></div>
+      </div>
+      <button class="btn small ghost" id="newBtn" type="button">New number</button>
+    </section>
+
+    <section class="play-area">
+      <div class="hand-wrap">
+        <div class="hand-head"><span class="hand-name">Left hand</span><span class="hand-role">tens · 10, 20, 30, 40, 50</span></div>
+        <div class="hand" id="leftHand"></div>
+      </div>
+      <div class="hand-wrap">
+        <div class="hand-head"><span class="hand-name">Right hand</span><span class="hand-role">ones · 1, 2, 3, 4, 5</span></div>
+        <div class="hand" id="rightHand"></div>
+      </div>
+    </section>
+
+    <section class="readout">
+      <div class="sum-box">
+        <span class="sum-label">You show</span>
+        <span class="sum-value" id="shownNum">0</span>
+      </div>
+      <p class="message" id="message" aria-live="polite"></p>
+    </section>
+
+    <div class="controls">
+      <button class="btn ghost" id="clearBtn" type="button">Clear fingers</button>
+      <button class="btn primary" id="submitBtn" type="button">Submit</button>
+    </div>
+
+    <footer class="legend">
+      <p><strong>Rule:</strong> Right hand is the ones. Its index, middle, ring and baby fingers are 1, 2, 3 and 4. The right thumb is 5. Left hand is the tens: 10, 20, 30, 40 and the left thumb is 50. Press a finger and the fingers before it go down too.</p>
+      <p>All 10 fingers down shows 99. Both thumbs down shows 55. Four fingers on each hand shows 44.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
