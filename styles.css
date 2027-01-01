@@ -25,16 +25,57 @@ body {
     radial-gradient(1100px 650px at 50% -10%, #fff8f0 0%, #f4e8db 55%, #e9d8c6 100%);
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   padding: 22px 14px 36px;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Colorful math bubbles behind the page content. */
+.bg-bubbles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(60, 30, 10, .28);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .85) 0 11%, rgba(255, 255, 255, .25) 21%, transparent 40%),
+    radial-gradient(circle at 70% 78%, var(--c2), var(--c1) 72%);
+  opacity: .52;
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(80, 40, 10, .25);
+  transform: translate(-50%, -50%);
+  animation: bubbleFloat 12s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes bubbleFloat {
+  0% { transform: translate(-50%, -50%) translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+
 .app {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
   width: min(780px, 100%);
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+
+/* Never let a flex item shrink and spill over the next one (e.g. on short screens). */
+.app > * { flex-shrink: 0; }
 
 /* ---------- Header ---------- */
 .topbar {
@@ -438,7 +479,11 @@ h1 {
   font-size: .84rem;
   line-height: 1.5;
   text-align: center;
-  padding: 0 8px;
+  padding: 10px 14px;
+  background: rgba(255, 250, 244, .78);
+  border: 1px solid rgba(234, 219, 205, .7);
+  border-radius: 14px;
+  backdrop-filter: blur(2px);
 }
 .legend p { margin: 0 0 4px; }
 .legend strong { color: var(--ink); }
@@ -451,4 +496,5 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) {
   .finger .curl, .target, .message.bad { transition: none; animation: none; }
+  .bubble { animation: none; }
 }
