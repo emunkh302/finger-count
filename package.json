@@ -1,0 +1,10 @@
+{
+  "name": "finger-count",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two-hand finger counting game: press fingers to make a random number.",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "node server.js"
+  }
+}
