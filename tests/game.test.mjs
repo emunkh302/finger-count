@@ -152,6 +152,21 @@ test("clampTime keeps the time limit from 1 to 60 seconds", () => {
   assert.equal(G.TIME_MAX, 60);
 });
 
+test("clampProblemCount keeps the problem count from 1 to 100", () => {
+  assert.equal(G.clampProblemCount(1), 1);
+  assert.equal(G.clampProblemCount(10), 10);
+  assert.equal(G.clampProblemCount(100), 100);
+  assert.equal(G.clampProblemCount(0), 1);
+  assert.equal(G.clampProblemCount(-5), 1);
+  assert.equal(G.clampProblemCount(101), 100);
+  assert.equal(G.clampProblemCount(5000), 100);
+  assert.equal(G.clampProblemCount("25"), 25);
+  assert.equal(G.clampProblemCount(7.6), 8);
+  assert.equal(G.clampProblemCount("abc"), G.PROBLEM_DEFAULT);
+  assert.equal(G.PROBLEM_MIN, 1);
+  assert.equal(G.PROBLEM_MAX, 100);
+});
+
 test("randomTarget uses only allowed digits", () => {
   assert.equal(G.randomTarget(new Set([3])), 33);
 

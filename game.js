@@ -27,6 +27,10 @@
   const TIME_MAX = 60;
   const TIME_DEFAULT = 30;
 
+  const PROBLEM_MIN = 1;
+  const PROBLEM_MAX = 100;
+  const PROBLEM_DEFAULT = 10;
+
   function key(hand, finger) {
     return hand + ":" + finger;
   }
@@ -80,6 +84,13 @@
     return Math.min(TIME_MAX, Math.max(TIME_MIN, n));
   }
 
+  // Number of problems in a session, from 1 to 100.
+  function clampProblemCount(value) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return PROBLEM_DEFAULT;
+    return Math.min(PROBLEM_MAX, Math.max(PROBLEM_MIN, n));
+  }
+
   function cleanDigits(allowed) {
     return [...allowed]
       .filter((d) => Number.isInteger(d) && d >= 0 && d <= 9)
@@ -114,12 +125,16 @@
     TIME_MIN,
     TIME_MAX,
     TIME_DEFAULT,
+    PROBLEM_MIN,
+    PROBLEM_MAX,
+    PROBLEM_DEFAULT,
     key,
     toggleFinger,
     clearFingers,
     handValue,
     totalValue,
     clampTime,
+    clampProblemCount,
     randomTarget,
     nextTarget,
   };

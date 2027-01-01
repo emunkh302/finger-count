@@ -14,23 +14,22 @@
 
   // Canonical hand = LEFT hand, palm to the viewer, thumb on the right side.
   // The right hand uses the same SVG, mirrored with CSS.
-  const FINGER_BASE_Y = 204;
+  const FINGER_BASE_Y = 210;
   const HAND_FINGERS = [
-    { name: "pinky",  cx: 86,  top: 104 },
-    { name: "ring",   cx: 125, top: 74 },
-    { name: "middle", cx: 164, top: 58 },
-    { name: "index",  cx: 203, top: 78 },
+    { name: "pinky",  cx: 84,  top: 110, hwBase: 16,   hwTip: 13.5, rot: -8 },
+    { name: "ring",   cx: 122, top: 76,  hwBase: 18,   hwTip: 15.5, rot: -3 },
+    { name: "middle", cx: 161, top: 62,  hwBase: 19,   hwTip: 16.5, rot: 0 },
+    { name: "index",  cx: 200, top: 80,  hwBase: 18.5, hwTip: 15.5, rot: 3 },
   ];
 
   const PALM_PATH =
-    "M 60 214 C 60 184 84 166 116 166 L 174 166 C 206 166 230 184 230 216 " +
-    "C 230 250 226 286 210 318 C 203 332 199 344 199 360 L 199 378 " +
-    "Q 199 392 184 392 L 96 392 Q 82 392 82 378 L 82 360 " +
-    "C 82 344 78 332 71 318 C 55 286 60 250 60 214 Z";
+    "M 66 236 C 64 200 84 174 118 170 L 178 170 C 212 172 232 196 231 232 " +
+    "C 230 264 230 296 214 324 C 206 338 200 350 198 366 L 198 388 " +
+    "Q 198 400 186 400 L 118 400 Q 106 400 106 388 L 106 366 " +
+    "C 104 350 98 338 90 324 C 74 296 68 266 66 236 Z";
 
-  const THUMB_PATH =
-    "M 194 300 C 194 272 195 244 196 218 A 18 18 0 0 1 232 218 " +
-    "C 233 244 234 272 234 300 Z";
+  const THUMB = { cx: 206, top: 184, baseY: 308, hwBase: 24, hwTip: 18, rot: 40 };
+  const THUMB_ORIGIN = "206 302";
 
   const state = {
     pressed: new Set(),
@@ -41,6 +40,7 @@
     locked: false,
     nextTimer: null,
     timeLimit: Game.TIME_DEFAULT,
+    problemLimit: Game.PROBLEM_DEFAULT,
     deadline: 0,
     tickId: null,
   };
@@ -63,70 +63,160 @@
     timerFill: $("timerFill"),
     timeRange: $("timeRange"),
     timeChip: $("timeChip"),
+    problemRange: $("problemRange"),
+    problemChip: $("problemChip"),
+    bgBubbles: $("bgBubbles"),
   };
+
+  /* ---------------- Background bubbles ---------------- */
+
+  const BUBBLES = [
+    "2³", "7×8", "12²", "√81", "5!", "9+6", "3⁴", "48÷6", "x²", "10²",
+    "6×7", "π", "2⁵", "8³", "15−7", "4²", "9×9", "5²", "2+3", "6²",
+  ];
+
+  const BUBBLE_COLORS = [
+    ["#ffa6c9", "#ef6fa5"],
+    ["#86dcff", "#38aee6"],
+    ["#ffd97a", "#f0ad33"],
+    ["#97e8b8", "#37bd7e"],
+    ["#c9b0ff", "#8f6cf0"],
+    ["#ffbb8a", "#f0803f"],
+  ];
+
+  // Small seeded random so the layout is the same on every load.
+  function makeRandom(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function buildBubbles() {
+    if (!els.bgBubbles) return;
+    const rnd = makeRandom(20270101);
+    const cols = 5;
+    const rows = 4;
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) cells.push([c, r]);
+    }
+    // Shuffle the cells so bubbles are spread over the screen.
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+
+    const frag = document.createDocumentFragment();
+    BUBBLES.forEach((text, i) => {
+      const [c, r] = cells[i % cells.length];
+      const size = 52 + Math.round(rnd() * 58);
+      const x = ((c + 0.12 + rnd() * 0.76) / cols) * 100;
+      const y = ((r + 0.1 + rnd() * 0.8) / rows) * 100;
+      const colors = BUBBLE_COLORS[i % BUBBLE_COLORS.length];
+      const b = document.createElement("span");
+      b.className = "bubble";
+      b.textContent = text;
+      b.style.left = x.toFixed(2) + "%";
+      b.style.top = y.toFixed(2) + "%";
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.fontSize = Math.round(size * 0.34) + "px";
+      b.style.setProperty("--c1", colors[0]);
+      b.style.setProperty("--c2", colors[1]);
+      b.style.setProperty("--dx", (rnd() * 26 - 13).toFixed(1) + "px");
+      b.style.setProperty("--dy", (rnd() * 30 - 15).toFixed(1) + "px");
+      b.style.setProperty("--rot", (rnd() * 16 - 8).toFixed(1) + "deg");
+      b.style.animationDuration = (9 + rnd() * 9).toFixed(1) + "s";
+      b.style.animationDelay = (-rnd() * 12).toFixed(1) + "s";
+      frag.appendChild(b);
+    });
+    els.bgBubbles.appendChild(frag);
+  }
 
   /* ---------------- SVG hands ---------------- */
 
-  function fingerPath(cx, top) {
-    const wb = 18;      // half width at the knuckle
-    const wt = 16.5;    // half width at the tip
-    const r = wt;
-    const shoulder = top + r * 2.1;
+  function fingerPath(cx, top, baseY, hwBase, hwTip) {
+    const len = baseY - top;
+    const y = (f) => (top + len * f).toFixed(1);
     return [
-      `M ${cx - wb} ${FINGER_BASE_Y}`,
-      `C ${cx - wb} ${FINGER_BASE_Y - (FINGER_BASE_Y - top) * 0.45}, ${cx - wt - 1.5} ${shoulder}, ${cx - wt} ${top + r}`,
-      `A ${r} ${r} 0 0 1 ${cx + wt} ${top + r}`,
-      `C ${cx + wt + 1.5} ${shoulder}, ${cx + wb} ${FINGER_BASE_Y - (FINGER_BASE_Y - top) * 0.45}, ${cx + wb} ${FINGER_BASE_Y}`,
+      `M ${cx - hwBase} ${baseY}`,
+      `C ${cx - hwBase - 1} ${y(0.72)}, ${cx - hwTip - 1.5} ${y(0.42)}, ${cx - hwTip} ${y(0.3)}`,
+      `C ${cx - hwTip} ${y(0.12)}, ${cx - hwTip * 0.72} ${y(0.02)}, ${cx} ${top}`,
+      `C ${cx + hwTip * 0.72} ${y(0.02)}, ${cx + hwTip} ${y(0.12)}, ${cx + hwTip} ${y(0.3)}`,
+      `C ${cx + hwTip + 1.5} ${y(0.42)}, ${cx + hwBase + 1} ${y(0.72)}, ${cx + hwBase} ${baseY}`,
       "Z",
     ].join(" ");
   }
 
+  function nailMarkup(side, cx, top, hwTip) {
+    const nw = hwTip * 0.6;
+    const x = cx - nw;
+    const y = top + 6;
+    const w = nw * 2;
+    const h = nw * 2.1;
+    return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${nw * 0.82}"
+              fill="url(#nail-${side})" stroke="#bf8160" stroke-opacity=".55" stroke-width="1"/>
+        <ellipse cx="${cx}" cy="${y + 4.2}" rx="${nw * 0.7}" ry="4" fill="#fff7f0" fill-opacity=".8"/>
+        <ellipse cx="${cx - nw * 0.3}" cy="${y + h * 0.52}" rx="${nw * 0.2}" ry="${h * 0.26}" fill="#ffffff" fill-opacity=".45"/>
+        <path d="M ${x + 1.5} ${y + h - 1} Q ${cx} ${y + h + 3} ${x + w - 1.5} ${y + h - 1}"
+              fill="none" stroke="#c98a68" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+
+  function fingerDetails(side, cx, top, len, hwTip) {
+    const hw = hwTip * 0.82;
+    const y1 = top + len * 0.46;
+    const y2 = top + len * 0.66;
+    return `
+        <path d="M ${cx - hw} ${y1} Q ${cx} ${y1 + 4} ${cx + hw} ${y1}" fill="none"
+              stroke="#ab6a46" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
+        <path d="M ${cx - hw} ${y2} Q ${cx} ${y2 + 3.5} ${cx + hw} ${y2}" fill="none"
+              stroke="#ab6a46" stroke-opacity=".24" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="${cx - hwTip * 0.28}" cy="${top + len * 0.52}" rx="${hwTip * 0.26}" ry="${len * 0.28}"
+                 fill="#ffffff" fill-opacity=".17" filter="url(#soft-${side})"/>
+        ${nailMarkup(side, cx, top, hwTip)}`;
+  }
+
   function fingerBack(side, f) {
     const v = Game.VALUES[side][f.name];
-    const h = FINGER_BASE_Y - f.top;
-    const c1 = f.top + h * 0.5;
-    const c2 = f.top + h * 0.72;
-    const nailCy = f.top + 17;
+    const len = FINGER_BASE_Y - f.top;
     return `
       <g class="finger up" data-hand="${side}" data-finger="${f.name}" role="button" tabindex="0"
          aria-pressed="false" aria-label="${HAND_TITLE[side]} ${FINGER_LABEL[f.name]}, ${v}">
-        <path class="skin" d="${fingerPath(f.cx, f.top)}" fill="url(#skin-${side})"
-              stroke="#cf8d67" stroke-width="1.2" stroke-linejoin="round"/>
-        <path class="crease" d="M ${f.cx - 11} ${c1} Q ${f.cx} ${c1 - 4} ${f.cx + 11} ${c1}" fill="none"
-              stroke="#bd7a54" stroke-opacity=".38" stroke-width="1.7" stroke-linecap="round"/>
-        <path class="crease" d="M ${f.cx - 11} ${c2} Q ${f.cx} ${c2 - 4} ${f.cx + 11} ${c2}" fill="none"
-              stroke="#bd7a54" stroke-opacity=".3" stroke-width="1.7" stroke-linecap="round"/>
-        <ellipse class="nail" cx="${f.cx}" cy="${nailCy}" rx="8.5" ry="10.5" fill="url(#nail-${side})"
-                 stroke="#cf8d67" stroke-opacity=".6" stroke-width="1.2"/>
-        <ellipse class="nail" cx="${f.cx - 2.5}" cy="${nailCy - 3.5}" rx="3" ry="4" fill="#ffffff" fill-opacity=".55"/>
+        <g transform="rotate(${f.rot} ${f.cx} 200)">
+          <path class="skin" d="${fingerPath(f.cx, f.top, FINGER_BASE_Y, f.hwBase, f.hwTip)}"
+                fill="url(#skin-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"/>
+          ${fingerDetails(side, f.cx, f.top, len, f.hwTip)}
+        </g>
       </g>`;
   }
 
   function fingerFront(side, f) {
+    const w = f.hwTip * 2.25;
     return `
       <g class="finger curled" data-hand="${side}" data-finger="${f.name}">
-        <rect class="skin" x="${f.cx - 17}" y="152" width="34" height="24" rx="12"
-              fill="url(#pad-${side})" stroke="#c98561" stroke-width="1.2"/>
-        <path class="crease" d="M ${f.cx - 9} 161 Q ${f.cx} 156 ${f.cx + 9} 161" fill="none"
-              stroke="#b06c48" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"/>
+        <g filter="url(#drop-${side})">
+          <rect class="skin" x="${(f.cx - w / 2).toFixed(1)}" y="153" width="${w.toFixed(1)}" height="27" rx="${(w / 2).toFixed(1)}"
+                fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"/>
+          <path class="crease" d="M ${(f.cx - w * 0.28).toFixed(1)} 163 Q ${f.cx} 158.5 ${(f.cx + w * 0.28).toFixed(1)} 163" fill="none"
+                stroke="#9e5f3d" stroke-opacity=".42" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="${(f.cx - w * 0.14).toFixed(1)}" cy="160.5" rx="${(w * 0.2).toFixed(1)}" ry="2.8" fill="#ffffff" fill-opacity=".22"/>
+        </g>
       </g>`;
   }
 
   function thumbBack(side) {
     const v = Game.VALUES[side].thumb;
+    const len = THUMB.baseY - THUMB.top;
     return `
       <g class="finger up" data-hand="${side}" data-finger="thumb" role="button" tabindex="0"
          aria-pressed="false" aria-label="${HAND_TITLE[side]} thumb, ${v}">
-        <g transform="rotate(36 214 290)">
-          <path class="skin" d="${THUMB_PATH}" fill="url(#skin-${side})"
-                stroke="#cf8d67" stroke-width="1.2" stroke-linejoin="round"/>
-          <path class="crease" d="M 200 254 Q 214 249 228 254" fill="none"
-                stroke="#bd7a54" stroke-opacity=".36" stroke-width="1.7" stroke-linecap="round"/>
-          <path class="crease" d="M 200 278 Q 214 273 228 278" fill="none"
-                stroke="#bd7a54" stroke-opacity=".3" stroke-width="1.7" stroke-linecap="round"/>
-          <ellipse class="nail" cx="214" cy="222" rx="9" ry="11" fill="url(#nail-${side})"
-                   stroke="#cf8d67" stroke-opacity=".6" stroke-width="1.2"/>
-          <ellipse class="nail" cx="211.3" cy="218.3" rx="3.2" ry="4.2" fill="#ffffff" fill-opacity=".55"/>
+        <g transform="rotate(${THUMB.rot} ${THUMB_ORIGIN})">
+          <path class="skin" d="${fingerPath(THUMB.cx, THUMB.top, THUMB.baseY, THUMB.hwBase, THUMB.hwTip)}"
+                fill="url(#skin-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"/>
+          ${fingerDetails(side, THUMB.cx, THUMB.top, len, THUMB.hwTip)}
         </g>
       </g>`;
   }
@@ -134,13 +224,16 @@
   function thumbFront(side) {
     return `
       <g class="finger curled" data-hand="${side}" data-finger="thumb">
-        <g transform="rotate(-78 220 274)">
-          <rect class="skin" x="202" y="164" width="36" height="110" rx="18"
-                fill="url(#pad-${side})" stroke="#c98561" stroke-width="1.2"/>
-          <path class="crease" d="M 209 220 Q 220 216 231 220" fill="none"
-                stroke="#b06c48" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
-          <path class="crease" d="M 209 238 Q 220 234 231 238" fill="none"
-                stroke="#b06c48" stroke-opacity=".32" stroke-width="1.8" stroke-linecap="round"/>
+        <g filter="url(#drop-${side})">
+          <g transform="rotate(-76 219 278)">
+            <rect class="skin" x="198" y="166" width="42" height="114" rx="21"
+                  fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"/>
+            <path class="crease" d="M 207 222 Q 219 218 231 222" fill="none"
+                  stroke="#9e5f3d" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="crease" d="M 207 240 Q 219 236 231 240" fill="none"
+                  stroke="#9e5f3d" stroke-opacity=".3" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="213" cy="200" rx="7" ry="24" fill="#ffffff" fill-opacity=".16" filter="url(#soft-${side})"/>
+          </g>
         </g>
       </g>`;
   }
@@ -149,32 +242,52 @@
     const backs = HAND_FINGERS.map((f) => fingerBack(side, f)).join("");
     const fronts = HAND_FINGERS.map((f) => fingerFront(side, f)).join("");
     return `
-      <svg viewBox="0 0 330 400" role="group" aria-label="${HAND_TITLE[side]}">
+      <svg viewBox="0 0 340 420" role="group" aria-label="${HAND_TITLE[side]}">
         <defs>
           <linearGradient id="skin-${side}" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#d9966f"/>
-            <stop offset=".22" stop-color="#f2b995"/>
-            <stop offset=".5" stop-color="#fbcdae"/>
-            <stop offset=".78" stop-color="#f0b48e"/>
-            <stop offset="1" stop-color="#d38e68"/>
+            <stop offset="0" stop-color="#cb8b68"/>
+            <stop offset=".16" stop-color="#e8b08f"/>
+            <stop offset=".42" stop-color="#f9d4bb"/>
+            <stop offset=".62" stop-color="#f2c09f"/>
+            <stop offset=".85" stop-color="#dca07c"/>
+            <stop offset="1" stop-color="#c08260"/>
           </linearGradient>
           <linearGradient id="palm-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f4bf9d"/>
-            <stop offset=".5" stop-color="#f8c9a9"/>
-            <stop offset="1" stop-color="#e09d78"/>
+            <stop offset="0" stop-color="#efbd9d"/>
+            <stop offset=".38" stop-color="#f6cdb0"/>
+            <stop offset=".78" stop-color="#e8b28f"/>
+            <stop offset="1" stop-color="#d89873"/>
           </linearGradient>
           <linearGradient id="pad-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f6c2a0"/>
-            <stop offset="1" stop-color="#d9976f"/>
+            <stop offset="0" stop-color="#f7ceb4"/>
+            <stop offset=".55" stop-color="#eca785"/>
+            <stop offset="1" stop-color="#d38f6a"/>
           </linearGradient>
           <linearGradient id="nail-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fdeade"/>
-            <stop offset="1" stop-color="#f4c9b0"/>
+            <stop offset="0" stop-color="#fde8dc"/>
+            <stop offset="1" stop-color="#f0c0a5"/>
           </linearGradient>
           <linearGradient id="top-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b06c48" stop-opacity=".34"/>
-            <stop offset="1" stop-color="#b06c48" stop-opacity="0"/>
+            <stop offset="0" stop-color="#8f5232" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#8f5232" stop-opacity="0"/>
           </linearGradient>
+          <linearGradient id="sideL-${side}" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#a9673f" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#a9673f" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="sideR-${side}" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0" stop-color="#a9673f" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#a9673f" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="soft-${side}" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+          <filter id="blur-${side}" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+          <filter id="drop-${side}" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#7c4526" flood-opacity=".38"/>
+          </filter>
           <clipPath id="palmclip-${side}">
             <path d="${PALM_PATH}"/>
           </clipPath>
@@ -185,18 +298,26 @@
         ${thumbBack(side)}
 
         <!-- palm and wrist -->
-        <path d="${PALM_PATH}" fill="url(#palm-${side})" stroke="#cf8d67" stroke-width="1.2"/>
+        <path d="${PALM_PATH}" fill="url(#palm-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1"/>
 
         <!-- palm shading, clipped to the palm -->
         <g clip-path="url(#palmclip-${side})">
-          <rect x="58" y="166" width="174" height="30" fill="url(#top-${side})"/>
-          <ellipse cx="203" cy="304" rx="30" ry="40" fill="#fcd2b5" fill-opacity=".55" transform="rotate(-24 203 304)"/>
-          <ellipse cx="96" cy="296" rx="24" ry="44" fill="#fcd2b5" fill-opacity=".3" transform="rotate(14 96 296)"/>
-          <path d="M 98 210 C 128 226 160 236 192 232" fill="none" stroke="#bd7a54" stroke-opacity=".32" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M 86 254 C 128 270 168 276 202 266" fill="none" stroke="#bd7a54" stroke-opacity=".27" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M 198 228 C 170 258 132 292 120 324" fill="none" stroke="#bd7a54" stroke-opacity=".27" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- soft shadow at the wrist -->
-          <rect x="80" y="344" width="124" height="54" fill="url(#top-${side})" opacity=".35" transform="rotate(180 142 371)"/>
+          <!-- soft shade from the fingers above -->
+          <rect x="60" y="168" width="180" height="38" fill="url(#top-${side})"/>
+          <!-- side shading of the palm -->
+          <rect x="62" y="170" width="24" height="230" fill="url(#sideL-${side})"/>
+          <rect x="214" y="170" width="24" height="230" fill="url(#sideR-${side})"/>
+          <!-- thumb pad (thenar) and little-finger pad (hypothenar) -->
+          <ellipse cx="210" cy="318" rx="34" ry="48" fill="#ffd9c0" fill-opacity=".5" transform="rotate(-28 210 318)" filter="url(#blur-${side})"/>
+          <ellipse cx="92" cy="298" rx="24" ry="48" fill="#ffd9c0" fill-opacity=".26" transform="rotate(10 92 298)" filter="url(#blur-${side})"/>
+          <!-- hollow of the palm -->
+          <ellipse cx="150" cy="266" rx="44" ry="54" fill="#c98662" fill-opacity=".2" filter="url(#blur-${side})"/>
+          <!-- creases -->
+          <path d="M 98 208 C 128 226 162 238 198 232" fill="none" stroke="#a96845" stroke-opacity=".32" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 88 252 C 124 272 166 280 206 268" fill="none" stroke="#a96845" stroke-opacity=".27" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 202 230 C 176 262 142 296 124 334" fill="none" stroke="#a96845" stroke-opacity=".27" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 212 268 C 196 286 188 310 192 338" fill="none" stroke="#a96845" stroke-opacity=".26" stroke-width="2.4" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 112 372 C 134 366 170 366 190 372" fill="none" stroke="#a96845" stroke-opacity=".24" stroke-width="2.2" stroke-linecap="round" filter="url(#soft-${side})"/>
         </g>
 
         <!-- curled fingers and thumb sit in front of the palm -->
@@ -226,7 +347,8 @@
   }
 
   function renderScore() {
-    els.score.textContent = `Correct ${state.correct} of ${state.total}`;
+    const shown = Math.min(state.total + 1, state.problemLimit);
+    els.score.textContent = `Problem ${shown} of ${state.problemLimit} · Correct ${state.correct}`;
   }
 
   function renderDigits() {
@@ -301,21 +423,19 @@
     els.sumBox.classList.remove("hidden");
   }
 
-  function lockRound(delayMs) {
+  // Freeze the round for a moment, then run `next`.
+  function advance(delayMs, next) {
     state.locked = true;
     stopTimer();
     els.submitBtn.disabled = true;
     state.nextTimer = setTimeout(() => {
       state.nextTimer = null;
-      newNumber();
+      state.locked = false;
+      next();
     }, delayMs);
   }
 
-  function newNumber() {
-    if (state.nextTimer) {
-      clearTimeout(state.nextTimer);
-      state.nextTimer = null;
-    }
+  function startProblem() {
     state.locked = false;
     state.pressed = Game.clearFingers();
     renderFingers();
@@ -330,6 +450,52 @@
 
     els.submitBtn.disabled = false;
     startTimer();
+    renderScore();
+  }
+
+  function newNumber() {
+    if (state.locked) return;
+    if (state.nextTimer) {
+      clearTimeout(state.nextTimer);
+      state.nextTimer = null;
+    }
+    startProblem();
+  }
+
+  function resetSession() {
+    if (state.nextTimer) {
+      clearTimeout(state.nextTimer);
+      state.nextTimer = null;
+    }
+    state.locked = false;
+    state.correct = 0;
+    state.total = 0;
+    renderScore();
+    startProblem();
+  }
+
+  function finishSession() {
+    state.locked = true;
+    stopTimer();
+    els.submitBtn.disabled = true;
+    renderScore();
+    revealSum();
+    setMessage(
+      `Session complete! You got ${state.correct} of ${state.problemLimit} correct.`,
+      state.correct > 0 ? "ok" : "bad"
+    );
+    state.nextTimer = setTimeout(() => {
+      state.nextTimer = null;
+      resetSession();
+    }, 2800);
+  }
+
+  function setProblemLimit(value) {
+    state.problemLimit = Game.clampProblemCount(value);
+    els.problemChip.textContent = String(state.problemLimit);
+    els.problemRange.value = String(state.problemLimit);
+    renderScore();
+    if (!state.locked && state.total >= state.problemLimit) resetSession();
   }
 
   function pickDigitAllowedCheck() {
@@ -369,11 +535,12 @@
     state.total += 1;
     revealSum();
 
+    const last = state.total >= state.problemLimit;
     if (sum === state.target) {
       state.correct += 1;
       renderScore();
       setMessage(`Correct! ${state.target} = ${sum}`, "ok");
-      lockRound(1200);
+      advance(last ? 1300 : 1200, last ? finishSession : startProblem);
     } else {
       renderScore();
       setMessage(`Not yet. You show ${sum}. The target is ${state.target}.`, "bad");
@@ -381,7 +548,7 @@
       els.message.classList.remove("bad");
       void els.message.offsetWidth;
       els.message.classList.add("bad");
-      lockRound(1800);
+      advance(last ? 1700 : 1800, last ? finishSession : startProblem);
     }
   }
 
@@ -392,7 +559,8 @@
     renderScore();
     revealSum();
     setMessage(`Time is up. You show ${sum}. The target is ${state.target}.`, "bad");
-    lockRound(2000);
+    const last = state.total >= state.problemLimit;
+    advance(last ? 1800 : 2000, last ? finishSession : startProblem);
   }
 
   /* ---------------- Events ---------------- */
@@ -416,13 +584,16 @@
     els.clearBtn.addEventListener("click", clearFingers);
     els.newBtn.addEventListener("click", newNumber);
     els.timeRange.addEventListener("input", (e) => setTimeLimit(e.target.value));
+    els.problemRange.addEventListener("input", (e) => setProblemLimit(e.target.value));
   }
 
+  buildBubbles();
   buildHands();
   renderDigits();
-  renderScore();
   wireEvents();
   setTimeLimit(Game.TIME_DEFAULT);
+  setProblemLimit(Game.PROBLEM_DEFAULT);
   state.locked = false;
+  renderScore();
   newNumber();
 })();
