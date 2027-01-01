@@ -1,16 +1,7 @@
 (() => {
   "use strict";
 
-  // Finger values. Right hand = ones, left hand = tens.
-  // Index, middle, ring and baby fingers count 1, 2, 3, 4 (right) or
-  // 10, 20, 30, 40 (left). The thumbs are 5 (right) or 50 (left).
-  // Pressing a finger also presses every finger before it on that hand.
-  const VALUES = {
-    right: { index: 1, middle: 2, ring: 3, pinky: 4, thumb: 5 },
-    left:  { index: 10, middle: 20, ring: 30, pinky: 40, thumb: 50 },
-  };
-  const FINGER_ORDER = ["index", "middle", "ring", "pinky"];
-  const UNIT = { right: 1, left: 10 };
+  const Game = window.FingerGame;
 
   const HAND_TITLE = { left: "Left hand", right: "Right hand" };
   const FINGER_LABEL = {
@@ -42,13 +33,16 @@
     "C 233 244 234 272 234 300 Z";
 
   const state = {
-    pressed: new Set(),          // e.g. "left:thumb", "right:index"
+    pressed: new Set(),
     allowed: new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
-    target: 0,
+    target: null,
     correct: 0,
     total: 0,
     locked: false,
     nextTimer: null,
+    timeLimit: Game.TIME_DEFAULT,
+    deadline: 0,
+    tickId: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -56,6 +50,7 @@
     leftHand: $("leftHand"),
     rightHand: $("rightHand"),
     targetNum: $("targetNum"),
+    sumBox: $("sumBox"),
     shownNum: $("shownNum"),
     message: $("message"),
     score: $("score"),
@@ -63,6 +58,11 @@
     newBtn: $("newBtn"),
     clearBtn: $("clearBtn"),
     submitBtn: $("submitBtn"),
+    timer: $("timer"),
+    timerValue: $("timerValue"),
+    timerFill: $("timerFill"),
+    timeRange: $("timeRange"),
+    timeChip: $("timeChip"),
   };
 
   /* ---------------- SVG hands ---------------- */
@@ -82,7 +82,7 @@
   }
 
   function fingerBack(side, f) {
-    const v = VALUES[side][f.name];
+    const v = Game.VALUES[side][f.name];
     const h = FINGER_BASE_Y - f.top;
     const c1 = f.top + h * 0.5;
     const c2 = f.top + h * 0.72;
@@ -113,7 +113,7 @@
   }
 
   function thumbBack(side) {
-    const v = VALUES[side].thumb;
+    const v = Game.VALUES[side].thumb;
     return `
       <g class="finger up" data-hand="${side}" data-finger="thumb" role="button" tabindex="0"
          aria-pressed="false" aria-label="${HAND_TITLE[side]} thumb, ${v}">
@@ -218,26 +218,11 @@
 
   function renderFingers() {
     fingerEls().forEach((el) => {
-      const key = el.dataset.hand + ":" + el.dataset.finger;
-      const down = state.pressed.has(key);
+      const k = Game.key(el.dataset.hand, el.dataset.finger);
+      const down = state.pressed.has(k);
       el.classList.toggle("down", down);
-      el.setAttribute("aria-pressed", String(down));
+      if (el.classList.contains("up")) el.setAttribute("aria-pressed", String(down));
     });
-    renderReadout();
-  }
-
-  function currentSum() {
-    let sum = 0;
-    for (const hand of ["left", "right"]) {
-      const fingers = FINGER_ORDER.filter((f) => state.pressed.has(hand + ":" + f)).length;
-      const thumb = state.pressed.has(hand + ":thumb") ? 5 : 0;
-      sum += (fingers + thumb) * UNIT[hand];
-    }
-    return sum;
-  }
-
-  function renderReadout() {
-    els.shownNum.textContent = String(currentSum());
   }
 
   function renderScore() {
@@ -258,11 +243,72 @@
     }
   }
 
-  /* ---------------- Game logic ---------------- */
+  /* ---------------- Timer ---------------- */
 
-  function pickDigit() {
-    const list = [...state.allowed];
-    return list[Math.floor(Math.random() * list.length)];
+  function renderTimer(secondsLeft) {
+    const left = Math.max(0, secondsLeft);
+    els.timerValue.textContent = `${Math.ceil(left)}s`;
+    const pct = Math.max(0, Math.min(1, left / state.timeLimit)) * 100;
+    els.timerFill.style.width = pct + "%";
+    els.timer.classList.toggle("low", left > 0 && left <= 5);
+  }
+
+  function stopTimer() {
+    if (state.tickId !== null) {
+      clearInterval(state.tickId);
+      state.tickId = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (state.locked) return;
+    state.deadline = Date.now() + state.timeLimit * 1000;
+    renderTimer(state.timeLimit);
+    state.tickId = setInterval(tickTimer, 100);
+  }
+
+  function tickTimer() {
+    const left = (state.deadline - Date.now()) / 1000;
+    if (left <= 0) {
+      renderTimer(0);
+      timeUp();
+      return;
+    }
+    renderTimer(left);
+  }
+
+  function setTimeLimit(value) {
+    state.timeLimit = Game.clampTime(value);
+    els.timeChip.textContent = `${state.timeLimit} s`;
+    els.timeRange.value = String(state.timeLimit);
+    if (!state.locked) startTimer();
+  }
+
+  /* ---------------- Game flow ---------------- */
+
+  function setMessage(text, kind) {
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " " + kind : "");
+  }
+
+  function hideSum() {
+    els.sumBox.classList.add("hidden");
+  }
+
+  function revealSum() {
+    els.shownNum.textContent = String(Game.totalValue(state.pressed));
+    els.sumBox.classList.remove("hidden");
+  }
+
+  function lockRound(delayMs) {
+    state.locked = true;
+    stopTimer();
+    els.submitBtn.disabled = true;
+    state.nextTimer = setTimeout(() => {
+      state.nextTimer = null;
+      newNumber();
+    }, delayMs);
   }
 
   function newNumber() {
@@ -271,31 +317,25 @@
       state.nextTimer = null;
     }
     state.locked = false;
-    state.pressed.clear();
+    state.pressed = Game.clearFingers();
     renderFingers();
+    hideSum();
+    setMessage("");
 
-    const prev = state.target;
-    let tens, units, value;
-    for (let i = 0; i < 30; i++) {
-      tens = pickDigit();
-      units = pickDigit();
-      value = tens * 10 + units;
-      if (value !== prev) break;
-    }
-    state.target = value;
-
-    els.targetNum.textContent = String(value);
+    state.target = Game.nextTarget(state.allowed, state.target);
+    els.targetNum.textContent = String(state.target);
     els.targetNum.classList.remove("pop");
     void els.targetNum.offsetWidth; // restart animation
     els.targetNum.classList.add("pop");
 
-    setMessage("");
     els.submitBtn.disabled = false;
+    startTimer();
   }
 
-  function setMessage(text, kind) {
-    els.message.textContent = text;
-    els.message.className = "message" + (kind ? " " + kind : "");
+  function pickDigitAllowedCheck() {
+    const t = state.target;
+    if (t === null) return true;
+    return state.allowed.has(Math.floor(t / 10)) && state.allowed.has(t % 10);
   }
 
   function toggleDigit(d) {
@@ -306,55 +346,34 @@
       state.allowed.add(d);
     }
     renderDigits();
-    const t = state.target;
-    if (!state.allowed.has(Math.floor(t / 10)) || !state.allowed.has(t % 10)) {
-      state.target = -1;
-      newNumber();
-    }
+    if (!pickDigitAllowedCheck()) newNumber();
   }
 
   function toggleFinger(hand, finger) {
     if (state.locked) return;
-    if (finger === "thumb") {
-      const key = hand + ":thumb";
-      if (state.pressed.has(key)) state.pressed.delete(key);
-      else state.pressed.add(key);
-    } else {
-      // Fingers on one hand always go down in order: index, middle, ring, baby.
-      // Press a finger: it and all fingers before it go down.
-      // Press a finger that is down: it and all fingers after it go up.
-      const i = FINGER_ORDER.indexOf(finger);
-      const isDown = state.pressed.has(hand + ":" + finger);
-      const count = isDown ? i : i + 1;
-      FINGER_ORDER.forEach((f) => state.pressed.delete(hand + ":" + f));
-      for (let j = 0; j < count; j++) state.pressed.add(hand + ":" + FINGER_ORDER[j]);
-    }
+    state.pressed = Game.toggleFinger(state.pressed, hand, finger);
     renderFingers();
     if (els.message.textContent) setMessage("");
   }
 
   function clearFingers() {
     if (state.locked) return;
-    state.pressed.clear();
+    state.pressed = Game.clearFingers();
     renderFingers();
     setMessage("");
   }
 
   function submit() {
     if (state.locked) return;
-    const sum = currentSum();
+    const sum = Game.totalValue(state.pressed);
     state.total += 1;
+    revealSum();
 
     if (sum === state.target) {
       state.correct += 1;
-      state.locked = true;
       renderScore();
       setMessage(`Correct! ${state.target} = ${sum}`, "ok");
-      els.submitBtn.disabled = true;
-      state.nextTimer = setTimeout(() => {
-        state.nextTimer = null;
-        newNumber();
-      }, 1200);
+      lockRound(1200);
     } else {
       renderScore();
       setMessage(`Not yet. You show ${sum}. The target is ${state.target}.`, "bad");
@@ -362,7 +381,18 @@
       els.message.classList.remove("bad");
       void els.message.offsetWidth;
       els.message.classList.add("bad");
+      lockRound(1800);
     }
+  }
+
+  function timeUp() {
+    if (state.locked) return;
+    const sum = Game.totalValue(state.pressed);
+    state.total += 1;
+    renderScore();
+    revealSum();
+    setMessage(`Time is up. You show ${sum}. The target is ${state.target}.`, "bad");
+    lockRound(2000);
   }
 
   /* ---------------- Events ---------------- */
@@ -385,11 +415,14 @@
     els.submitBtn.addEventListener("click", submit);
     els.clearBtn.addEventListener("click", clearFingers);
     els.newBtn.addEventListener("click", newNumber);
+    els.timeRange.addEventListener("input", (e) => setTimeLimit(e.target.value));
   }
 
   buildHands();
   renderDigits();
   renderScore();
   wireEvents();
+  setTimeLimit(Game.TIME_DEFAULT);
+  state.locked = false;
   newNumber();
 })();

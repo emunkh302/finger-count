@@ -19,10 +19,28 @@
     <section class="target-card">
       <p class="target-label">Make this number</p>
       <div class="target" id="targetNum" aria-live="polite">--</div>
+
       <div class="picker">
         <span class="picker-label">Digits to use</span>
         <div class="digits" id="digitButtons" role="group" aria-label="Digits to use"></div>
       </div>
+
+      <div class="time-row">
+        <div class="time-head">
+          <label class="time-label" for="timeRange">Time limit</label>
+          <span class="time-chip" id="timeChip">30 s</span>
+        </div>
+        <input class="time-range" id="timeRange" type="range" min="1" max="60" step="1" value="30"
+               aria-label="Time limit in seconds">
+        <div class="time-ticks" aria-hidden="true">
+          <span style="left:0%">1s</span>
+          <span style="left:23.7%">15s</span>
+          <span style="left:49.2%">30s</span>
+          <span style="left:74.6%">45s</span>
+          <span style="left:100%">60s</span>
+        </div>
+      </div>
+
       <button class="btn small ghost" id="newBtn" type="button">New number</button>
     </section>
 
@@ -38,7 +56,14 @@
     </section>
 
     <section class="readout">
-      <div class="sum-box">
+      <div class="timer" id="timer">
+        <div class="timer-head">
+          <span class="timer-label">Time left</span>
+          <span class="timer-value" id="timerValue">30s</span>
+        </div>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+      <div class="sum-box hidden" id="sumBox">
         <span class="sum-label">You show</span>
         <span class="sum-value" id="shownNum">0</span>
       </div>
@@ -55,6 +80,7 @@
       <p>All 10 fingers down shows 99. Both thumbs down shows 55. Four fingers on each hand shows 44.</p>
     </footer>
   </main>
+  <script src="game.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
