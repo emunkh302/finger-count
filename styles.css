@@ -109,6 +109,17 @@ body {
   text-align: center;
 }
 
+/* Back button in the top left corner of the game page. */
+.game-body { padding-top: 56px; }
+.back-link {
+  position: fixed;
+  top: 12px;
+  left: 80px; /* clear of the small badge in the top left of the preview panel */
+  z-index: 5;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
 /* ---------- Header ---------- */
 .topbar {
   display: flex;
