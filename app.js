@@ -62,6 +62,9 @@
     app: document.querySelector(".app"),
     countdown: $("countdown"),
     startBtn: $("startBtn"),
+    resultScore: $("resultScore"),
+    resultText: $("resultText"),
+    resultBtn: $("resultBtn"),
     leftHand: $("leftHand"),
     rightHand: $("rightHand"),
     targetNum: $("targetNum"),
@@ -498,10 +501,30 @@
       `Session complete! You got ${state.correct} of ${state.problemLimit} correct.`,
       state.correct > 0 ? "ok" : "bad"
     );
-    state.nextTimer = setTimeout(() => {
+    // Show the result screen with the score.
+    els.resultScore.textContent = `${state.correct} of ${state.problemLimit}`;
+    els.resultText.textContent = `You got ${state.correct} of ${state.problemLimit} correct.`;
+    setMode("result");
+  }
+
+  // Go back to the start screen of the finger game (settings and Start button).
+  function returnToSetup() {
+    if (state.nextTimer) {
+      clearTimeout(state.nextTimer);
       state.nextTimer = null;
-      resetSession();
-    }, 2800);
+    }
+    state.locked = true;
+    stopTimer();
+    state.correct = 0;
+    state.total = 0;
+    state.pressed = Game.clearFingers();
+    renderFingers();
+    hideSum();
+    setMessage("");
+    els.targetNum.textContent = "--";
+    els.submitBtn.disabled = false;
+    renderScore();
+    setMode("setup");
   }
 
   function setProblemLimit(value) {
@@ -581,7 +604,7 @@
 
   function setMode(mode) {
     state.phase = mode;
-    els.app.classList.remove("mode-setup", "mode-countdown", "mode-playing");
+    els.app.classList.remove("mode-setup", "mode-countdown", "mode-playing", "mode-result");
     els.app.classList.add("mode-" + mode);
   }
 
@@ -619,6 +642,7 @@
 
   function wireEvents() {
     els.startBtn.addEventListener("click", startGame);
+    els.resultBtn.addEventListener("click", returnToSetup);
     [els.leftHand, els.rightHand].forEach((wrap) => {
       wrap.addEventListener("click", (e) => {
         const el = e.target.closest(".finger");

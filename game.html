@@ -19,7 +19,7 @@
       <div class="score" id="score">Correct 0 of 0</div>
     </header>
 
-    <section class="target-card">
+    <section class="target-card" id="targetCard">
       <p class="target-label">Make this number</p>
       <div class="target" id="targetNum" aria-live="polite">--</div>
 
@@ -64,6 +64,13 @@
         <button class="btn primary" id="startBtn" type="button">Start</button>
         <button class="btn small ghost" id="newBtn" type="button">New number</button>
       </div>
+    </section>
+
+    <section class="target-card result-card" id="resultCard">
+      <p class="target-label">Session complete</p>
+      <div class="target" id="resultScore">0 of 10</div>
+      <p class="sub" id="resultText">You got 0 of 10 correct.</p>
+      <button class="btn primary" id="resultBtn" type="button">Back to start</button>
     </section>
 
     <section class="play-area">

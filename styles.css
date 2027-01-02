@@ -70,7 +70,7 @@ body {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  width: min(780px, 100%);
+  width: min(920px, 100%);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -119,7 +119,14 @@ body {
 .app.mode-countdown .play-area,
 .app.mode-countdown .readout,
 .app.mode-countdown .controls,
-.app.mode-playing .setup { display: none; }
+.app.mode-playing .setup,
+.app.mode-setup .result-card,
+.app.mode-countdown .result-card,
+.app.mode-playing .result-card,
+.app.mode-result #targetCard,
+.app.mode-result .play-area,
+.app.mode-result .readout,
+.app.mode-result .controls { display: none; }
 .setup-actions {
   display: flex;
   align-items: center;
@@ -281,7 +288,7 @@ h1 {
 }
 .hand-wrap {
   flex: 1 1 0;
-  max-width: 330px;
+  max-width: 410px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -299,7 +306,7 @@ h1 {
 
 .hand {
   width: 100%;
-  max-width: 300px;
+  max-width: 380px;
 }
 .hand svg {
   display: block;
