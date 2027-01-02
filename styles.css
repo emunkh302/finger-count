@@ -49,10 +49,10 @@ body {
   font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
   font-weight: 900;
   color: var(--c2);
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .9);
+  -webkit-text-stroke: 2px rgba(255, 255, 255, .6);
   paint-order: stroke fill;
-  text-shadow: 0 4px 0 rgba(255, 255, 255, .4), 0 10px 16px rgba(80, 40, 10, .2);
-  opacity: .62;
+  text-shadow: 0 6px 0 rgba(255, 255, 255, .22), 0 14px 22px rgba(80, 40, 10, .12);
+  opacity: .3;
   transform: translate(-50%, -50%);
   animation: bubbleFloat 12s ease-in-out infinite alternate;
   will-change: transform;
