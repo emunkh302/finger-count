@@ -165,11 +165,9 @@
     const h = nw * 2.1;
     return `
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${nw * 0.82}"
-              fill="url(#nail-${side})" stroke="#bf8160" stroke-opacity=".55" stroke-width="1"/>
-        <ellipse cx="${cx}" cy="${y + 4.2}" rx="${nw * 0.7}" ry="4" fill="#fff7f0" fill-opacity=".8"/>
-        <ellipse cx="${cx - nw * 0.3}" cy="${y + h * 0.52}" rx="${nw * 0.2}" ry="${h * 0.26}" fill="#ffffff" fill-opacity=".45"/>
-        <path d="M ${x + 1.5} ${y + h - 1} Q ${cx} ${y + h + 3} ${x + w - 1.5} ${y + h - 1}"
-              fill="none" stroke="#c98a68" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>`;
+              fill="url(#nail-${side})" stroke="#d8f8ff" stroke-opacity=".85" stroke-width="1"/>
+        <ellipse cx="${cx}" cy="${y + 4.2}" rx="${nw * 0.7}" ry="4" fill="#ffffff" fill-opacity=".7"/>
+        <ellipse cx="${cx - nw * 0.3}" cy="${y + 4.2 + h * 0.3}" rx="${nw * 0.2}" ry="${h * 0.26}" fill="#ffffff" fill-opacity=".5"/>`;
   }
 
   function fingerDetails(side, cx, top, len, hwTip) {
@@ -178,11 +176,11 @@
     const y2 = top + len * 0.66;
     return `
         <path d="M ${cx - hw} ${y1} Q ${cx} ${y1 + 4} ${cx + hw} ${y1}" fill="none"
-              stroke="#ab6a46" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
+              stroke="#e6fbff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M ${cx - hw} ${y2} Q ${cx} ${y2 + 3.5} ${cx + hw} ${y2}" fill="none"
-              stroke="#ab6a46" stroke-opacity=".24" stroke-width="1.8" stroke-linecap="round"/>
+              stroke="#e6fbff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/>
         <ellipse cx="${cx - hwTip * 0.28}" cy="${top + len * 0.52}" rx="${hwTip * 0.26}" ry="${len * 0.28}"
-                 fill="#ffffff" fill-opacity=".17" filter="url(#soft-${side})"/>
+                 fill="#ffffff" fill-opacity=".32" filter="url(#soft-${side})"/>
         ${nailMarkup(side, cx, top, hwTip)}`;
   }
 
@@ -194,8 +192,7 @@
          aria-pressed="false" aria-label="${HAND_TITLE[side]} ${FINGER_LABEL[f.name]}, ${v}">
         <g transform="rotate(${f.rot} ${f.cx} 200)">
           <path class="skin" d="${fingerPath(f.cx, f.top, FINGER_BASE_Y, f.hwBase, f.hwTip)}"
-                fill="url(#skin-${side})"/>
-          <path d="${fingerPath(f.cx, f.top, FINGER_BASE_Y, f.hwBase, f.hwTip)}" fill="url(#fade-${side})"/>
+                fill="url(#skin-${side})" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.4" stroke-linejoin="round"/>
           ${fingerDetails(side, f.cx, f.top, len, f.hwTip)}
         </g>
       </g>`;
@@ -207,10 +204,10 @@
       <g class="finger curled" data-hand="${side}" data-finger="${f.name}">
         <g filter="url(#drop-${side})">
           <rect class="skin" x="${(f.cx - w / 2).toFixed(1)}" y="164" width="${w.toFixed(1)}" height="28" rx="${(w / 2).toFixed(1)}"
-                fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"/>
+                fill="url(#pad-${side})" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.2"/>
           <path class="crease" d="M ${(f.cx - w * 0.28).toFixed(1)} 174 Q ${f.cx} 169.5 ${(f.cx + w * 0.28).toFixed(1)} 174" fill="none"
-                stroke="#9e5f3d" stroke-opacity=".42" stroke-width="1.8" stroke-linecap="round"/>
-          <ellipse cx="${(f.cx - w * 0.14).toFixed(1)}" cy="171.5" rx="${(w * 0.2).toFixed(1)}" ry="2.8" fill="#ffffff" fill-opacity=".22"/>
+                stroke="#e6fbff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="${(f.cx - w * 0.14).toFixed(1)}" cy="171.5" rx="${(w * 0.2).toFixed(1)}" ry="2.8" fill="#ffffff" fill-opacity=".4"/>
         </g>
       </g>`;
   }
@@ -223,8 +220,7 @@
          aria-pressed="false" aria-label="${HAND_TITLE[side]} thumb, ${v}">
         <g transform="rotate(${THUMB.rot} ${THUMB_ORIGIN})">
           <path class="skin" d="${fingerPath(THUMB.cx, THUMB.top, THUMB.baseY, THUMB.hwBase, THUMB.hwTip)}"
-                fill="url(#skin-${side})"/>
-          <path d="${fingerPath(THUMB.cx, THUMB.top, THUMB.baseY, THUMB.hwBase, THUMB.hwTip)}" fill="url(#fade-${side})"/>
+                fill="url(#skin-${side})" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.4" stroke-linejoin="round"/>
           ${fingerDetails(side, THUMB.cx, THUMB.top, len, THUMB.hwTip)}
         </g>
       </g>`;
@@ -235,12 +231,12 @@
       <g class="finger curled" data-hand="${side}" data-finger="thumb">
         <g filter="url(#drop-${side})">
           <rect class="skin" x="188" y="264" width="40" height="64" rx="20"
-                fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"
+                fill="url(#pad-${side})" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.2"
                 transform="rotate(-24 208 296)"/>
           <path class="crease" d="M 196 292 Q 207 288 218 292" fill="none"
-                stroke="#9e5f3d" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"
+                stroke="#e6fbff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"
                 transform="rotate(-24 208 296)"/>
-          <ellipse cx="200" cy="280" rx="6" ry="16" fill="#ffffff" fill-opacity=".16"
+          <ellipse cx="200" cy="280" rx="6" ry="16" fill="#ffffff" fill-opacity=".32"
                    filter="url(#soft-${side})" transform="rotate(-24 208 296)"/>
         </g>
       </g>`;
@@ -253,45 +249,42 @@
       <svg viewBox="0 0 340 420" role="group" aria-label="${HAND_TITLE[side]}">
         <defs>
           <linearGradient id="skin-${side}" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#cb8b68"/>
-            <stop offset=".16" stop-color="#e8b08f"/>
-            <stop offset=".42" stop-color="#f9d4bb"/>
-            <stop offset=".62" stop-color="#f2c09f"/>
-            <stop offset=".85" stop-color="#dca07c"/>
-            <stop offset="1" stop-color="#c08260"/>
+            <stop offset="0" stop-color="#7fe6ff" stop-opacity=".62"/>
+            <stop offset=".3" stop-color="#9fd0ff" stop-opacity=".52"/>
+            <stop offset=".55" stop-color="#c39bff" stop-opacity=".5"/>
+            <stop offset=".78" stop-color="#ff9bdc" stop-opacity=".48"/>
+            <stop offset="1" stop-color="#7fe6ff" stop-opacity=".6"/>
           </linearGradient>
           <linearGradient id="palm-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#efbd9d"/>
-            <stop offset=".38" stop-color="#f6cdb0"/>
-            <stop offset=".78" stop-color="#e8b28f"/>
-            <stop offset="1" stop-color="#d89873"/>
-          </linearGradient>
-          <linearGradient id="fade-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f1c0a1" stop-opacity="0"/>
-            <stop offset=".42" stop-color="#f1c0a1" stop-opacity="0"/>
-            <stop offset=".72" stop-color="#f1c0a1" stop-opacity="1"/>
+            <stop offset="0" stop-color="#8feaff" stop-opacity=".5"/>
+            <stop offset=".4" stop-color="#9fc8ff" stop-opacity=".42"/>
+            <stop offset=".8" stop-color="#c39bff" stop-opacity=".4"/>
+            <stop offset="1" stop-color="#7fd8ff" stop-opacity=".5"/>
           </linearGradient>
           <linearGradient id="pad-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f7ceb4"/>
-            <stop offset=".55" stop-color="#eca785"/>
-            <stop offset="1" stop-color="#d38f6a"/>
+            <stop offset="0" stop-color="#c9f6ff" stop-opacity=".9"/>
+            <stop offset=".55" stop-color="#8fdcff" stop-opacity=".78"/>
+            <stop offset="1" stop-color="#a690ff" stop-opacity=".68"/>
           </linearGradient>
           <linearGradient id="nail-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fde8dc"/>
-            <stop offset="1" stop-color="#f0c0a5"/>
+            <stop offset="0" stop-color="#eafcff" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#a9e6ff" stop-opacity=".8"/>
           </linearGradient>
           <linearGradient id="top-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8f5232" stop-opacity=".38"/>
-            <stop offset="1" stop-color="#8f5232" stop-opacity="0"/>
+            <stop offset="0" stop-color="#3f8fbf" stop-opacity=".34"/>
+            <stop offset="1" stop-color="#3f8fbf" stop-opacity="0"/>
           </linearGradient>
           <linearGradient id="sideL-${side}" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#a9673f" stop-opacity=".3"/>
-            <stop offset="1" stop-color="#a9673f" stop-opacity="0"/>
+            <stop offset="0" stop-color="#3f8fbf" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#3f8fbf" stop-opacity="0"/>
           </linearGradient>
           <linearGradient id="sideR-${side}" x1="1" y1="0" x2="0" y2="0">
-            <stop offset="0" stop-color="#a9673f" stop-opacity=".3"/>
-            <stop offset="1" stop-color="#a9673f" stop-opacity="0"/>
+            <stop offset="0" stop-color="#3f8fbf" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#3f8fbf" stop-opacity="0"/>
           </linearGradient>
+          <pattern id="scan-${side}" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="1.6" fill="#ffffff" fill-opacity=".16"/>
+          </pattern>
           <filter id="soft-${side}" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="3"/>
           </filter>
@@ -308,7 +301,7 @@
 
         <!-- palm and wrist -->
         <path d="${PALM_PATH}" fill="url(#palm-${side})"/>
-        <path d="${PALM_EDGE}" fill="none" stroke="#b87856" stroke-opacity=".6" stroke-width="1"
+        <path d="${PALM_EDGE}" fill="none" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.4"
               stroke-linecap="round" stroke-linejoin="round"/>
 
         <!-- palm shading, clipped to the palm -->
@@ -318,13 +311,15 @@
           <!-- side shading of the hand -->
           <rect x="62" y="170" width="24" height="230" fill="url(#sideL-${side})"/>
           <rect x="214" y="170" width="24" height="230" fill="url(#sideR-${side})"/>
-          <!-- back of the hand: tendons that run from the knuckles to the wrist -->
-          <path d="M 92 210 C 104 248 112 292 118 330" fill="none" stroke="#a96845" stroke-opacity=".17" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 126 206 C 132 248 136 292 140 334" fill="none" stroke="#a96845" stroke-opacity=".19" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 164 202 C 164 246 162 292 160 336" fill="none" stroke="#a96845" stroke-opacity=".19" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 200 208 C 192 248 184 292 178 334" fill="none" stroke="#a96845" stroke-opacity=".17" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <!-- gentle highlight on the back of the hand -->
-          <ellipse cx="150" cy="262" rx="40" ry="52" fill="#ffe3cf" fill-opacity=".22" filter="url(#blur-${side})"/>
+          <!-- back of the hand: faint light lines from the knuckles to the wrist -->
+          <path d="M 92 210 C 104 248 112 292 118 330" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 126 206 C 132 248 136 292 140 334" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 164 202 C 164 246 162 292 160 336" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 200 208 C 192 248 184 292 178 334" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <!-- soft glow on the back of the hand -->
+          <ellipse cx="150" cy="262" rx="40" ry="52" fill="#ffffff" fill-opacity=".24" filter="url(#blur-${side})"/>
+          <!-- hologram scan lines -->
+          <rect x="60" y="160" width="180" height="250" fill="url(#scan-${side})"/>
         </g>
 
         <!-- extended fingers and thumb blend into the palm -->
