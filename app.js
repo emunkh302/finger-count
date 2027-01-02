@@ -153,7 +153,6 @@
       `C ${cx - hwTip} ${y(0.12)}, ${cx - hwTip * 0.72} ${y(0.02)}, ${cx} ${top}`,
       `C ${cx + hwTip * 0.72} ${y(0.02)}, ${cx + hwTip} ${y(0.12)}, ${cx + hwTip} ${y(0.3)}`,
       `C ${cx + hwTip + 1.5} ${y(0.42)}, ${cx + hwBase + 1} ${y(0.72)}, ${cx + hwBase} ${baseY}`,
-      "Z",
     ].join(" ");
   }
 
@@ -255,8 +254,11 @@
             <stop offset=".78" stop-color="#ff9bdc" stop-opacity=".48"/>
             <stop offset="1" stop-color="#7fe6ff" stop-opacity=".6"/>
           </linearGradient>
+          <!-- Fades in at the top so the finger roots behind it blend into the hand. -->
           <linearGradient id="palm-${side}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8feaff" stop-opacity=".5"/>
+            <stop offset="0" stop-color="#8feaff" stop-opacity="0"/>
+            <stop offset=".1" stop-color="#8feaff" stop-opacity=".22"/>
+            <stop offset=".22" stop-color="#8feaff" stop-opacity=".5"/>
             <stop offset=".4" stop-color="#9fc8ff" stop-opacity=".42"/>
             <stop offset=".8" stop-color="#c39bff" stop-opacity=".4"/>
             <stop offset="1" stop-color="#7fd8ff" stop-opacity=".5"/>
@@ -299,15 +301,17 @@
           </clipPath>
         </defs>
 
-        <!-- palm and wrist -->
-        <path d="${PALM_PATH}" fill="url(#palm-${side})"/>
+        <!-- extended fingers and thumb come out from behind the palm -->
+        ${backs}
+        ${thumbBack(side)}
+
+        <!-- palm and wrist, faded in at the top over the finger roots -->
+        <path d="${PALM_PATH}" fill="url(#palm-${side})" pointer-events="none"/>
         <path d="${PALM_EDGE}" fill="none" stroke="#bff3ff" stroke-opacity=".9" stroke-width="1.4"
-              stroke-linecap="round" stroke-linejoin="round"/>
+              stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
 
         <!-- palm shading, clipped to the palm -->
-        <g clip-path="url(#palmclip-${side})">
-          <!-- soft shade from the knuckles above -->
-          <rect x="60" y="168" width="180" height="38" fill="url(#top-${side})"/>
+        <g clip-path="url(#palmclip-${side})" pointer-events="none">
           <!-- side shading of the hand -->
           <rect x="62" y="170" width="24" height="230" fill="url(#sideL-${side})"/>
           <rect x="214" y="170" width="24" height="230" fill="url(#sideR-${side})"/>
@@ -321,10 +325,6 @@
           <!-- hologram scan lines -->
           <rect x="60" y="160" width="180" height="250" fill="url(#scan-${side})"/>
         </g>
-
-        <!-- extended fingers and thumb blend into the palm -->
-        ${backs}
-        ${thumbBack(side)}
 
         <!-- curled fingers and thumb sit in front of the palm -->
         ${fronts}

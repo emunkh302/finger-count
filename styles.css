@@ -237,7 +237,8 @@ h1 {
    Flip the right hand the same way so it looks like a right hand (thumb left). */
 #rightHand svg { transform: scaleX(-1); }
 
-.finger { cursor: pointer; }
+/* No browser focus rectangle on the finger group; keyboard focus shows as a bright stroke. */
+.finger { cursor: pointer; outline: none; }
 .finger.up {
   transform-box: fill-box;
   transform-origin: 50% 100%;
