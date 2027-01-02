@@ -64,7 +64,6 @@
     startBtn: $("startBtn"),
     resultScore: $("resultScore"),
     resultText: $("resultText"),
-    resultBtn: $("resultBtn"),
     leftHand: $("leftHand"),
     rightHand: $("rightHand"),
     targetNum: $("targetNum"),
@@ -507,26 +506,6 @@
     setMode("result");
   }
 
-  // Go back to the start screen of the finger game (settings and Start button).
-  function returnToSetup() {
-    if (state.nextTimer) {
-      clearTimeout(state.nextTimer);
-      state.nextTimer = null;
-    }
-    state.locked = true;
-    stopTimer();
-    state.correct = 0;
-    state.total = 0;
-    state.pressed = Game.clearFingers();
-    renderFingers();
-    hideSum();
-    setMessage("");
-    els.targetNum.textContent = "--";
-    els.submitBtn.disabled = false;
-    renderScore();
-    setMode("setup");
-  }
-
   function setProblemLimit(value) {
     state.problemLimit = Game.clampProblemCount(value);
     els.problemChip.textContent = String(state.problemLimit);
@@ -642,7 +621,6 @@
 
   function wireEvents() {
     els.startBtn.addEventListener("click", startGame);
-    els.resultBtn.addEventListener("click", returnToSetup);
     [els.leftHand, els.rightHand].forEach((wrap) => {
       wrap.addEventListener("click", (e) => {
         const el = e.target.closest(".finger");

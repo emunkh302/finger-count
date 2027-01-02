@@ -104,7 +104,8 @@ body {
   flex-direction: column;
   gap: 10px;
 }
-.menu-list .btn {
+.menu-list .btn,
+.result-card .btn {
   display: block;
   width: 100%;
   text-decoration: none;

@@ -30,7 +30,11 @@ http
         res.end("not found");
         return;
       }
-      res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+      res.writeHead(200, {
+        "content-type": types[path.extname(file)] || "application/octet-stream",
+        // Always serve fresh files so changes show up after a reload.
+        "cache-control": "no-store",
+      });
       res.end(data);
     });
   })
