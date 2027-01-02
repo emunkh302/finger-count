@@ -46,12 +46,16 @@ body {
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
+  font-family: "Arial Rounded MT Bold", "Comic Sans MS", "Chalkboard SE", "Segoe UI", sans-serif;
   font-weight: 900;
   color: var(--c2);
-  -webkit-text-stroke: 2px rgba(255, 255, 255, .6);
+  /* A thick stroke in the same color makes the digits fat and round. */
+  -webkit-text-stroke: 4px var(--c2);
+  stroke-linejoin: round;
+  stroke-linecap: round;
   paint-order: stroke fill;
-  text-shadow: 0 6px 0 rgba(255, 255, 255, .22), 0 14px 22px rgba(80, 40, 10, .12);
+  text-shadow: 0 0 1.5px rgba(255, 255, 255, .55), 0 6px 0 rgba(255, 255, 255, .2),
+    0 14px 22px rgba(80, 40, 10, .12);
   opacity: .3;
   transform: translate(-50%, -50%);
   animation: bubbleFloat 12s ease-in-out infinite alternate;
