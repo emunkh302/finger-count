@@ -126,7 +126,7 @@
     const frag = document.createDocumentFragment();
     BUBBLES.forEach((text, i) => {
       const [c, r] = cells[i % cells.length];
-      const size = 52 + Math.round(rnd() * 58);
+      const size = 72 + Math.round(rnd() * 86);
       const x = ((c + 0.12 + rnd() * 0.76) / cols) * 100;
       const y = ((r + 0.1 + rnd() * 0.8) / rows) * 100;
       const colors = BUBBLE_COLORS[i % BUBBLE_COLORS.length];
@@ -137,7 +137,7 @@
       b.style.top = y.toFixed(2) + "%";
       b.style.width = size + "px";
       b.style.height = size + "px";
-      b.style.fontSize = Math.round(size * 0.44) + "px";
+      b.style.fontSize = Math.round(size * 0.62) + "px";
       b.style.setProperty("--c1", colors[0]);
       b.style.setProperty("--c2", colors[1]);
       b.style.setProperty("--dx", (rnd() * 26 - 13).toFixed(1) + "px");
