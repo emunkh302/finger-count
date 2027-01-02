@@ -189,6 +189,10 @@ h1 {
 }
 
 /* ---------- Hands ---------- */
+@keyframes holoPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .9; }
+}
 .play-area {
   display: flex;
   justify-content: center;
@@ -223,7 +227,9 @@ h1 {
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 16px 16px rgba(120, 70, 40, .22));
+  filter: drop-shadow(0 0 12px rgba(90, 200, 255, .55)) drop-shadow(0 0 3px rgba(255, 160, 240, .4))
+    drop-shadow(0 16px 16px rgba(60, 110, 160, .25));
+  animation: holoPulse 4s ease-in-out infinite;
   touch-action: manipulation;
   user-select: none;
 }
@@ -499,4 +505,5 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .finger .curl, .target, .message.bad { transition: none; animation: none; }
   .bubble { animation: none; }
+  .hand svg { animation: none; }
 }
