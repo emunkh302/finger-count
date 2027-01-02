@@ -137,7 +137,7 @@
       b.style.top = y.toFixed(2) + "%";
       b.style.width = size + "px";
       b.style.height = size + "px";
-      b.style.fontSize = Math.round(size * 0.34) + "px";
+      b.style.fontSize = Math.round(size * 0.44) + "px";
       b.style.setProperty("--c1", colors[0]);
       b.style.setProperty("--c2", colors[1]);
       b.style.setProperty("--dx", (rnd() * 26 - 13).toFixed(1) + "px");
