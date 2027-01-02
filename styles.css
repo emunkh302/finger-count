@@ -233,9 +233,9 @@ h1 {
   touch-action: manipulation;
   user-select: none;
 }
-/* Canonical drawing has the thumb on the right. Flip the left hand so both
-   thumbs point to the outer edge: right hand thumb right, left hand thumb left. */
-#leftHand svg { transform: scaleX(-1); }
+/* Canonical drawing is a left hand seen from the back (thumb on the right).
+   Flip the right hand the same way so it looks like a right hand (thumb left). */
+#rightHand svg { transform: scaleX(-1); }
 
 .finger { cursor: pointer; }
 .finger.up {
