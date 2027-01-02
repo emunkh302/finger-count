@@ -28,6 +28,13 @@
     "Q 198 400 186 400 L 118 400 Q 106 400 106 388 L 106 366 " +
     "C 104 350 98 338 90 324 C 74 296 68 266 66 236 Z";
 
+  // Open palm outline: same as PALM_PATH but without the straight top edge,
+  // so fingers can blend into the palm without a seam across the roots.
+  const PALM_EDGE =
+    "M 118 170 C 84 174 64 200 66 236 C 68 266 74 296 90 324 C 98 338 104 350 106 366 " +
+    "L 106 388 Q 106 400 118 400 L 186 400 Q 198 400 198 388 L 198 366 " +
+    "C 200 350 206 338 214 324 C 230 296 230 264 231 232 C 232 196 212 172 178 170";
+
   const THUMB = { cx: 206, top: 184, baseY: 308, hwBase: 24, hwTip: 18, rot: 40 };
   const THUMB_ORIGIN = "206 302";
 
@@ -187,7 +194,8 @@
          aria-pressed="false" aria-label="${HAND_TITLE[side]} ${FINGER_LABEL[f.name]}, ${v}">
         <g transform="rotate(${f.rot} ${f.cx} 200)">
           <path class="skin" d="${fingerPath(f.cx, f.top, FINGER_BASE_Y, f.hwBase, f.hwTip)}"
-                fill="url(#skin-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"/>
+                fill="url(#skin-${side})"/>
+          <path d="${fingerPath(f.cx, f.top, FINGER_BASE_Y, f.hwBase, f.hwTip)}" fill="url(#fade-${side})"/>
           ${fingerDetails(side, f.cx, f.top, len, f.hwTip)}
         </g>
       </g>`;
@@ -198,11 +206,11 @@
     return `
       <g class="finger curled" data-hand="${side}" data-finger="${f.name}">
         <g filter="url(#drop-${side})">
-          <rect class="skin" x="${(f.cx - w / 2).toFixed(1)}" y="153" width="${w.toFixed(1)}" height="27" rx="${(w / 2).toFixed(1)}"
+          <rect class="skin" x="${(f.cx - w / 2).toFixed(1)}" y="164" width="${w.toFixed(1)}" height="28" rx="${(w / 2).toFixed(1)}"
                 fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"/>
-          <path class="crease" d="M ${(f.cx - w * 0.28).toFixed(1)} 163 Q ${f.cx} 158.5 ${(f.cx + w * 0.28).toFixed(1)} 163" fill="none"
+          <path class="crease" d="M ${(f.cx - w * 0.28).toFixed(1)} 174 Q ${f.cx} 169.5 ${(f.cx + w * 0.28).toFixed(1)} 174" fill="none"
                 stroke="#9e5f3d" stroke-opacity=".42" stroke-width="1.8" stroke-linecap="round"/>
-          <ellipse cx="${(f.cx - w * 0.14).toFixed(1)}" cy="160.5" rx="${(w * 0.2).toFixed(1)}" ry="2.8" fill="#ffffff" fill-opacity=".22"/>
+          <ellipse cx="${(f.cx - w * 0.14).toFixed(1)}" cy="171.5" rx="${(w * 0.2).toFixed(1)}" ry="2.8" fill="#ffffff" fill-opacity=".22"/>
         </g>
       </g>`;
   }
@@ -215,7 +223,8 @@
          aria-pressed="false" aria-label="${HAND_TITLE[side]} thumb, ${v}">
         <g transform="rotate(${THUMB.rot} ${THUMB_ORIGIN})">
           <path class="skin" d="${fingerPath(THUMB.cx, THUMB.top, THUMB.baseY, THUMB.hwBase, THUMB.hwTip)}"
-                fill="url(#skin-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"/>
+                fill="url(#skin-${side})"/>
+          <path d="${fingerPath(THUMB.cx, THUMB.top, THUMB.baseY, THUMB.hwBase, THUMB.hwTip)}" fill="url(#fade-${side})"/>
           ${fingerDetails(side, THUMB.cx, THUMB.top, len, THUMB.hwTip)}
         </g>
       </g>`;
@@ -225,15 +234,14 @@
     return `
       <g class="finger curled" data-hand="${side}" data-finger="thumb">
         <g filter="url(#drop-${side})">
-          <g transform="rotate(-76 219 278)">
-            <rect class="skin" x="198" y="166" width="42" height="114" rx="21"
-                  fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"/>
-            <path class="crease" d="M 207 222 Q 219 218 231 222" fill="none"
-                  stroke="#9e5f3d" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
-            <path class="crease" d="M 207 240 Q 219 236 231 240" fill="none"
-                  stroke="#9e5f3d" stroke-opacity=".3" stroke-width="1.8" stroke-linecap="round"/>
-            <ellipse cx="213" cy="200" rx="7" ry="24" fill="#ffffff" fill-opacity=".16" filter="url(#soft-${side})"/>
-          </g>
+          <rect class="skin" x="188" y="264" width="40" height="64" rx="20"
+                fill="url(#pad-${side})" stroke="#b27350" stroke-opacity=".6" stroke-width="1"
+                transform="rotate(-24 208 296)"/>
+          <path class="crease" d="M 196 292 Q 207 288 218 292" fill="none"
+                stroke="#9e5f3d" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"
+                transform="rotate(-24 208 296)"/>
+          <ellipse cx="200" cy="280" rx="6" ry="16" fill="#ffffff" fill-opacity=".16"
+                   filter="url(#soft-${side})" transform="rotate(-24 208 296)"/>
         </g>
       </g>`;
   }
@@ -257,6 +265,11 @@
             <stop offset=".38" stop-color="#f6cdb0"/>
             <stop offset=".78" stop-color="#e8b28f"/>
             <stop offset="1" stop-color="#d89873"/>
+          </linearGradient>
+          <linearGradient id="fade-${side}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f1c0a1" stop-opacity="0"/>
+            <stop offset=".42" stop-color="#f1c0a1" stop-opacity="0"/>
+            <stop offset=".72" stop-color="#f1c0a1" stop-opacity="1"/>
           </linearGradient>
           <linearGradient id="pad-${side}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#f7ceb4"/>
@@ -293,32 +306,30 @@
           </clipPath>
         </defs>
 
-        <!-- extended fingers and thumb sit behind the palm -->
-        ${backs}
-        ${thumbBack(side)}
-
         <!-- palm and wrist -->
-        <path d="${PALM_PATH}" fill="url(#palm-${side})" stroke="#b87856" stroke-opacity=".6" stroke-width="1"/>
+        <path d="${PALM_PATH}" fill="url(#palm-${side})"/>
+        <path d="${PALM_EDGE}" fill="none" stroke="#b87856" stroke-opacity=".6" stroke-width="1"
+              stroke-linecap="round" stroke-linejoin="round"/>
 
         <!-- palm shading, clipped to the palm -->
         <g clip-path="url(#palmclip-${side})">
-          <!-- soft shade from the fingers above -->
+          <!-- soft shade from the knuckles above -->
           <rect x="60" y="168" width="180" height="38" fill="url(#top-${side})"/>
-          <!-- side shading of the palm -->
+          <!-- side shading of the hand -->
           <rect x="62" y="170" width="24" height="230" fill="url(#sideL-${side})"/>
           <rect x="214" y="170" width="24" height="230" fill="url(#sideR-${side})"/>
-          <!-- thumb pad (thenar) and little-finger pad (hypothenar) -->
-          <ellipse cx="210" cy="318" rx="34" ry="48" fill="#ffd9c0" fill-opacity=".5" transform="rotate(-28 210 318)" filter="url(#blur-${side})"/>
-          <ellipse cx="92" cy="298" rx="24" ry="48" fill="#ffd9c0" fill-opacity=".26" transform="rotate(10 92 298)" filter="url(#blur-${side})"/>
-          <!-- hollow of the palm -->
-          <ellipse cx="150" cy="266" rx="44" ry="54" fill="#c98662" fill-opacity=".2" filter="url(#blur-${side})"/>
-          <!-- creases -->
-          <path d="M 98 208 C 128 226 162 238 198 232" fill="none" stroke="#a96845" stroke-opacity=".32" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 88 252 C 124 272 166 280 206 268" fill="none" stroke="#a96845" stroke-opacity=".27" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 202 230 C 176 262 142 296 124 334" fill="none" stroke="#a96845" stroke-opacity=".27" stroke-width="2.6" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 212 268 C 196 286 188 310 192 338" fill="none" stroke="#a96845" stroke-opacity=".26" stroke-width="2.4" stroke-linecap="round" filter="url(#soft-${side})"/>
-          <path d="M 112 372 C 134 366 170 366 190 372" fill="none" stroke="#a96845" stroke-opacity=".24" stroke-width="2.2" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <!-- back of the hand: tendons that run from the knuckles to the wrist -->
+          <path d="M 92 210 C 104 248 112 292 118 330" fill="none" stroke="#a96845" stroke-opacity=".17" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 126 206 C 132 248 136 292 140 334" fill="none" stroke="#a96845" stroke-opacity=".19" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 164 202 C 164 246 162 292 160 336" fill="none" stroke="#a96845" stroke-opacity=".19" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <path d="M 200 208 C 192 248 184 292 178 334" fill="none" stroke="#a96845" stroke-opacity=".17" stroke-width="4" stroke-linecap="round" filter="url(#soft-${side})"/>
+          <!-- gentle highlight on the back of the hand -->
+          <ellipse cx="150" cy="262" rx="40" ry="52" fill="#ffe3cf" fill-opacity=".22" filter="url(#blur-${side})"/>
         </g>
+
+        <!-- extended fingers and thumb blend into the palm -->
+        ${backs}
+        ${thumbBack(side)}
 
         <!-- curled fingers and thumb sit in front of the palm -->
         ${fronts}
