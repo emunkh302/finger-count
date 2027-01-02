@@ -50,10 +50,18 @@
     problemLimit: Game.PROBLEM_DEFAULT,
     deadline: 0,
     tickId: null,
+    phase: "setup",
+    countdownTimer: null,
   };
+
+  const COUNTDOWN_FROM = 3;
+  const COUNTDOWN_STEP_MS = 800;
 
   const $ = (id) => document.getElementById(id);
   const els = {
+    app: document.querySelector(".app"),
+    countdown: $("countdown"),
+    startBtn: $("startBtn"),
     leftHand: $("leftHand"),
     rightHand: $("rightHand"),
     targetNum: $("targetNum"),
@@ -569,9 +577,48 @@
     advance(last ? 1800 : 2000, last ? finishSession : startProblem);
   }
 
+  /* ---------------- Start and countdown ---------------- */
+
+  function setMode(mode) {
+    state.phase = mode;
+    els.app.classList.remove("mode-setup", "mode-countdown", "mode-playing");
+    els.app.classList.add("mode-" + mode);
+  }
+
+  function showCount(value) {
+    els.countdown.textContent = String(value);
+    els.countdown.classList.remove("pop");
+    void els.countdown.offsetWidth; // restart animation
+    els.countdown.classList.add("pop");
+  }
+
+  function startGame() {
+    if (state.phase !== "setup") return;
+    setMode("countdown");
+    els.countdown.classList.remove("hidden");
+    els.countdown.setAttribute("aria-hidden", "false");
+    let n = COUNTDOWN_FROM;
+    showCount(n);
+    const step = () => {
+      n -= 1;
+      if (n > 0) {
+        showCount(n);
+        state.countdownTimer = setTimeout(step, COUNTDOWN_STEP_MS);
+        return;
+      }
+      state.countdownTimer = null;
+      els.countdown.classList.add("hidden");
+      els.countdown.setAttribute("aria-hidden", "true");
+      setMode("playing");
+      resetSession();
+    };
+    state.countdownTimer = setTimeout(step, COUNTDOWN_STEP_MS);
+  }
+
   /* ---------------- Events ---------------- */
 
   function wireEvents() {
+    els.startBtn.addEventListener("click", startGame);
     [els.leftHand, els.rightHand].forEach((wrap) => {
       wrap.addEventListener("click", (e) => {
         const el = e.target.closest(".finger");
@@ -599,7 +646,8 @@
   wireEvents();
   setTimeLimit(Game.TIME_DEFAULT);
   setProblemLimit(Game.PROBLEM_DEFAULT);
-  state.locked = false;
+  // Wait for Start before the game begins.
+  state.locked = true;
+  setMode("setup");
   renderScore();
-  newNumber();
 })();

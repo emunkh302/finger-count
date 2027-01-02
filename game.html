@@ -28,7 +28,7 @@
         <div class="digits" id="digitButtons" role="group" aria-label="Digits to use"></div>
       </div>
 
-      <div class="time-row">
+      <div class="time-row setup">
         <div class="time-head">
           <label class="time-label" for="timeRange">Time limit</label>
           <span class="time-chip" id="timeChip">30 s</span>
@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <div class="time-row">
+      <div class="time-row setup">
         <div class="time-head">
           <label class="time-label" for="problemRange">Problems in a session</label>
           <span class="time-chip" id="problemChip">10</span>
@@ -60,7 +60,10 @@
         </div>
       </div>
 
-      <button class="btn small ghost" id="newBtn" type="button">New number</button>
+      <div class="setup setup-actions">
+        <button class="btn primary" id="startBtn" type="button">Start</button>
+        <button class="btn small ghost" id="newBtn" type="button">New number</button>
+      </div>
     </section>
 
     <section class="play-area">
@@ -99,6 +102,7 @@
       <p>All 10 fingers down shows 99. Both thumbs down shows 55. Four fingers on each hand shows 44.</p>
     </footer>
   </main>
+  <div class="countdown hidden" id="countdown" aria-hidden="true"></div>
   <script src="game.js"></script>
   <script src="app.js"></script>
 </body>

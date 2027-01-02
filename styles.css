@@ -109,6 +109,40 @@ body {
   text-align: center;
 }
 
+/* Setup, countdown and play modes on the game page. */
+.app.mode-setup .play-area,
+.app.mode-setup .readout,
+.app.mode-setup .controls,
+.app.mode-countdown .setup,
+.app.mode-countdown .play-area,
+.app.mode-countdown .readout,
+.app.mode-countdown .controls,
+.app.mode-playing .setup { display: none; }
+.setup-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: clamp(5rem, 22vw, 11rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent-dark);
+  text-shadow: 0 0 26px rgba(255, 160, 240, .85), 0 0 60px rgba(90, 200, 255, .7),
+    0 12px 24px rgba(120, 70, 40, .25);
+}
+.countdown.hidden { display: none; }
+.countdown.pop { animation: pop .35s ease; }
+
 /* Back button in the top left corner of the game page. */
 .game-body { padding-top: 56px; }
 .back-link {
